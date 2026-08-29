@@ -1,0 +1,152 @@
+Table Usuario [headercolor: #175e7a] {
+	id_usuario number [ pk, not null ]
+	nombres varchar2(100)
+	apellidos varchar2(100)
+	correo varchar2(150) [ unique ]
+	fecha_registro date
+	estado varchar2(8)
+	creado_por varchar2(128)
+	salario_mensual_base number(12,2)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_en timestamp(6)
+}
+
+Table Presupuesto [headercolor: #175e7a] {
+	id_presupuesto number [ pk, not null ]
+	id_usuario number [ pk ]
+	nombre varchar2(100)
+	anio_inicio number(4)
+	mes_inicio number(2)
+	anio_fin number(4)
+	mes_fin number(2)
+	total_ingresos_planificados number(12,2)
+	total_gastaos_planificados number(12,2)
+	total_ahorro_planificado number(12,2)
+	estado varchar2(8)
+	creado_por varchar2(128)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_en timestamp(6)
+}
+
+Table Categoria [headercolor: #175e7a] {
+	id_categoria number [ pk, not null ]
+	nombre varchar2(100)
+	descripcion varchar2(250)
+	tipo varchar2(20)
+	nombre_icono varchar2(100)
+	color varchar2(25)
+	orden_presentacion number
+	creado_por varchar2(128)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_en timestamp(6) [ pk ]
+}
+
+Table Subcategoria [headercolor: #175e7a] {
+	id_subcategoria number [ pk, not null ]
+	id_categoria number [ unique ]
+	"nombre " varchar2(100) [ unique ]
+	descripcion varchar2(250)
+	indicador_Activo char(1)
+	indicador_por_defecto char(1)
+	creado_por varchar2(128)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_en timestamp(6)
+}
+
+Table Presupuesto_Detalle [headercolor: #175e7a] {
+	id_detalle number [ pk, not null ]
+	id_presupuesto number [ pk, unique ]
+	id_subcategoria number [ pk, unique ]
+	monto_mensual number(12,2)
+	observaciones varchar2(500)
+	creado_por varchar2(128)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_en timestamp(6)
+}
+
+Table Obligacion_Fija [headercolor: #175e7a] {
+	id_obligacion number [ pk, not null ]
+	id_usuario number [ pk ]
+	id_subcategoria number [ pk ]
+	nombre varchar2(100)
+	descripcion varchar2(250)
+	monto_fijo_mensual number(12,2)
+	dia_mes number(2)
+	indicador_vigente char(1)
+	fecha_inicio date
+	fecha_finalizacion date
+	creado_por varchar2(128)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_En timestamp(6)
+}
+
+Table Transaccion [headercolor: #175e7a] {
+	id_transaccion number [ pk, not null ]
+	id_usuario number [ pk ]
+	id_presupuesto number [ pk ]
+	anio number(4)
+	mes number(2)
+	id_subcategoria number [ pk ]
+	id_obligacion number [ pk ]
+	tipo_transaccion varchar2(7)
+	descripcion varchar2(250)
+	monto number(12,2)
+	fecha date
+	metodo_pago varchar2(20)
+	numero_factura_recibo varchar2(50)
+	"observaciones " varchar2(500)
+	creado_por varchar2(255128)
+	modificado_por varchar2(128)
+	creado_en timestamp(6)
+	modificado_en timestamp(6)
+}
+
+Ref fk_Usuario_id_usuario_Transaccion {
+	Usuario.id_usuario - Transaccion.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_Usuario_id_usuario_Presupuesto {
+	Usuario.id_usuario - Presupuesto.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_Usuario_id_usuario_Obligacion_Fija {
+	Usuario.id_usuario - Obligacion_Fija.id_usuario [ delete: no action, update: no action ]
+}
+
+Ref fk_Categoria_id_categoria_Subcategoria {
+	Categoria.id_categoria < Subcategoria.id_categoria [ delete: no action, update: no action ]
+}
+
+Ref fk_Presupuesto_id_presupuesto_Presupuesto_Detalle {
+	Presupuesto.id_presupuesto < Presupuesto_Detalle.id_presupuesto [ delete: no action, update: no action ]
+}
+
+Ref fk_Subcategoria_id_subcategoria_Presupuesto_Detalle {
+	Subcategoria.id_subcategoria - Presupuesto_Detalle.id_detalle [ delete: no action, update: no action ]
+}
+
+Ref fk_Subcategoria_id_categoria_Obligacion_Fija {
+	Subcategoria.id_categoria - Obligacion_Fija.id_subcategoria [ delete: no action, update: no action ]
+}
+
+Ref fk_Presupuesto_id_presupuesto_Transaccion {
+	Presupuesto.id_presupuesto - Transaccion.id_presupuesto [ delete: no action, update: no action ]
+}
+
+Ref fk_Subcategoria_id_subcategoria_Transaccion {
+	Subcategoria.id_subcategoria - Transaccion.id_subcategoria [ delete: no action, update: no action ]
+}
+
+Ref fk_Obligacion_Fija_id_obligacion_Transaccion {
+	Obligacion_Fija.id_obligacion - Transaccion.id_obligacion [ delete: no action, update: no action ]
+}
+
+Ref fk_Subcategoria_id_subcategoria_Presupuesto_Detalle {
+	Subcategoria.id_subcategoria - Presupuesto_Detalle.id_subcategoria [ delete: no action, update: no action ]
+}
