@@ -37,39 +37,20 @@ def obtener_conexion() -> oracledb.Connection:
         service_name=servicio,
     )
 
-
-def probar_conexion() -> dict[str, Any]:
+def probar_conexion() -> dict[str, bool | str]:
     """
-    Comprueba la conexión sin utilizar tablas del proyecto.
-    Consulta únicamente información interna de Oracle mediante DUAL.
+    Comprueba que Oracle responda correctamente sin ejecutar
+    consultas SQL directas.
     """
 
     conexion = None
-    cursor = None
 
     try:
         conexion = obtener_conexion()
-        cursor = conexion.cursor()
-
-        cursor.execute(
-            """
-            SELECT
-                SYS_CONTEXT('USERENV', 'CURRENT_USER') AS usuario,
-                SYS_CONTEXT('USERENV', 'SERVICE_NAME') AS servicio,
-                SYS_CONTEXT('USERENV', 'DB_NAME') AS base_datos,
-                SYSDATE AS fecha_servidor
-            FROM DUAL
-            """
-        )
-
-        usuario, servicio, base_datos, fecha_servidor = cursor.fetchone()
+        conexion.ping()
 
         return {
             "correcto": True,
-            "usuario": usuario,
-            "servicio": servicio,
-            "base_datos": base_datos,
-            "fecha_servidor": fecha_servidor,
             "mensaje": "Conexión realizada correctamente.",
         }
 
@@ -80,11 +61,9 @@ def probar_conexion() -> dict[str, Any]:
         }
 
     finally:
-        if cursor is not None:
-            cursor.close()
-
         if conexion is not None:
             conexion.close()
+
 
 
 if __name__ == "__main__":
@@ -92,10 +71,7 @@ if __name__ == "__main__":
 
     if resultado["correcto"]:
         print("Conexión exitosa con Oracle")
-        print(f"Usuario: {resultado['usuario']}")
-        print(f"Servicio: {resultado['servicio']}")
-        print(f"Base de datos: {resultado['base_datos']}")
-        print(f"Fecha del servidor: {resultado['fecha_servidor']}")
+        print(resultado["mensaje"])
     else:
         print("No se pudo conectar con Oracle")
         print(resultado["mensaje"])
